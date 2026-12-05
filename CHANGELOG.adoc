@@ -1,0 +1,16 @@
+:page-audience: people who use Cursor on Windows
+:page-usage-context: changelog
+:page-orig-author: Cursor agent on behalf of Ryan Johnson
+:page-last-author: Cursor agent on behalf of Ryan Johnson
+:toclevels: 3
+
+= Changelog
+
+== 2026-12-05
+
+First Windows build.
+
+=== Windows CLI sign-in
+* Sign the Cursor CLI in from the desktop login without printing the API key.
+* Record a policy boundary only when a CLI build changes that assumption.
+* Detail: link:changelog-details/2026-12-05%20-%20windows-cli-sign-in.adoc[Windows CLI sign-in].

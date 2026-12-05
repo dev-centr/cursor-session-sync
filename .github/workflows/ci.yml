@@ -1,0 +1,35 @@
+# Windows only. The desktop secret store uses Windows DPAPI and Cursor's OSCrypt blob.
+# Other systems have no procedure here, so this workflow does not add a row for them.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: openshellorg/prohelp
+          path: third_party/prohelp
+
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+
+      - name: Test
+        run: dub test --compiler=ldc2
+
+      - name: Build
+        run: dub build --build=release --compiler=ldc2

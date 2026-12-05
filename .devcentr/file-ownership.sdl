@@ -1,0 +1,13 @@
+catalog "file-ownership" version "1" {
+  owner "dev-centr/cursor-session-sync" {
+    repository "https://github.com/dev-centr/cursor-session-sync"
+    file "help.sdl" {
+      scope sole
+      role "ProHelp text for cursor-session-sync. The only help source."
+    }
+    file "policy.sdl" {
+      scope sole
+      role "CLI version boundaries. The command updates this file when a build changes the secret-store shape."
+    }
+  }
+}

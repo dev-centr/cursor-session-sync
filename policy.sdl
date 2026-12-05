@@ -1,0 +1,15 @@
+catalog "cursor-session-sync-policy" version "1" {
+  boundary "worker-secret" {
+    since "2026.08.11-e8db854"
+    os "windows"
+    secret-prefix "v10"
+    status "active"
+    holds "The desktop worker secret is a personal API key. Setting CURSOR_API_KEY from it signs the CLI in."
+  }
+  boundary "user-env" {
+    since "2026.08.11-e8db854"
+    os "windows"
+    status "active"
+    holds "A CURSOR_API_KEY in the user environment signs the CLI in. The command does not print the key."
+  }
+}

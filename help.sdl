@@ -1,0 +1,40 @@
+command "cursor-session-sync" {
+    title "cursor-session-sync"
+    summary "Sign the Cursor CLI in from the desktop login on Windows"
+    description "The Cursor desktop app can stay signed in while the CLI's saved session expires. This command copies the desktop sign-in into the user environment variable CURSOR_API_KEY so the CLI can use it. It prints the account email and never prints the key. It does not list, resume, or read chats."
+    homepage "https://github.com/dev-centr/cursor-session-sync"
+    docs "https://github.com/dev-centr/cursor-session-sync"
+    issues "https://github.com/dev-centr/cursor-session-sync/issues"
+
+    section "start" {
+        summary "Sign the CLI in"
+        inline true
+        content "cursor-session-sync\n\nRun this with no arguments. When it works, the first line is the account email, for example: Signed in as you@example.com\n\nThe API key is not printed. A build that still matches the recorded rule does not add a new policy row."
+
+        example "Sign the CLI in" "cursor-session-sync"
+    }
+
+    section "status" {
+        summary "Show the CLI version, the boundary, and whether a key is saved"
+        inline true
+        content "cursor-session-sync status\n\nPrints the CLI version, the boundary that covers it, the secret-store prefix, and the saved key's length and prefix class. A prefix class looks like crsr_. The key itself is not printed."
+
+        example "Check the saved sign-in" "cursor-session-sync status"
+    }
+
+    section "install" {
+        summary "Register the command name"
+        inline true
+        content "cursor-session-sync install\n\nCopies the program into the utilities folder and registers the command with an OpenShell shim. It does not append an install folder to PATH. Open a new terminal, then run cursor-session-sync."
+
+        example "Register the command" "cursor-session-sync install"
+    }
+
+    section "policy" {
+        summary "Boundaries, and when recovery stops"
+        inline true
+        content "A boundary is the CLI build where a rule starts. Later builds keep that rule until a build behaves differently. Versions compare by the date in the build name (YYYY.MM.DD), not by the commit hash.\n\npolicy.sdl records those boundaries. cursor-session-sync --verify checks the desktop secret again when the covering boundary is still active and the prefix still matches. If the prefix changed, or the boundary is suspended, the command refuses and leaves a working key in place.\n\nExit 0 means the CLI is signed in. Exit 1 is a local or network problem and does not change policy.sdl. Exit 10 means stop: the build is older than the first boundary, or the secret-store shape changed. Commit policy.sdl when the command updates it. Do not invent a new recovery."
+
+        example "Check the desktop secret again" "cursor-session-sync --verify"
+    }
+}

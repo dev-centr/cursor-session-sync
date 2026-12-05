@@ -1,0 +1,50 @@
+# Tag v* (or Run workflow) to zip the Windows build.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows zip
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: openshellorg/prohelp
+          path: third_party/prohelp
+
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+
+      - name: Build
+        run: dub build --build=release --compiler=ldc2
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item cursor-session-sync.exe, policy.sdl, help.sdl, LICENSE, README.md dist
+          Compress-Archive -Path dist\* -DestinationPath cursor-session-sync-windows-x64.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cursor-session-sync-windows-x64
+          path: cursor-session-sync-windows-x64.zip
+          retention-days: 1
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" cursor-session-sync-windows-x64.zip --title "${{ github.ref_name }}" --notes "Windows build. See CHANGELOG.adoc."

@@ -1,0 +1,12 @@
+:page-audience: people who use Cursor on Windows
+:page-usage-context: changelog detail
+:page-orig-author: Cursor agent on behalf of Ryan Johnson
+:page-last-author: Cursor agent on behalf of Ryan Johnson
+
+= 2026-12-05
+
+== Windows CLI sign-in
+
+`cursor-session-sync` signs the Cursor CLI in on Windows from the desktop login. It writes `CURSOR_API_KEY` in the user environment and prints the account email. It does not print the key, and it does not list or resume chats.
+
+`policy.sdl` starts at CLI build `2026.08.11-e8db854`. Later builds keep that rule until a build stores the desktop secret differently. The command then closes the old range and adds one suspended boundary. A build older than the first boundary does not use the newer procedure.

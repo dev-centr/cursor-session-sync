@@ -1,0 +1,28 @@
+name "cursor-session-sync"
+description "Sign the Cursor CLI in from the Windows desktop login"
+authors "dev-centr"
+copyright "Copyright (c) 2026, dev-centr contributors"
+license "MIT"
+homepage "https://github.com/dev-centr/cursor-session-sync"
+version "0.1.0"
+
+dependency "tgc" version="~>0.2.0"
+dependency "prohelp" path="third_party/prohelp"
+
+stringImportPaths "."
+targetName "cursor-session-sync"
+libs "advapi32" "bcrypt" "crypt32" "user32" platform="windows"
+
+configuration "application" {
+    targetType "executable"
+    mainSourceFile "source/sessionsync/app.d"
+    sourcePaths "source"
+    versions "Tgc_default"
+}
+
+configuration "unittest" {
+    targetType "executable"
+    mainSourceFile "source/sessionsync/app.d"
+    sourcePaths "source"
+    versions "Tgc_default"
+}
