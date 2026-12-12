@@ -13,8 +13,9 @@ int main(string[] args)
         return 0;
     else
     {
-        if (intercept(args, InterceptConfig.fromContent(helpText, "help.sdl")))
-            return 0;
+        auto helpResult = interceptHelp(args, InterceptConfig.fromContent(helpText, "help.sdl"));
+        if (helpResult.consumed)
+            return helpResult.exitCode;
         version (Windows)
         {
             import sessionsync.command : runCommand;
