@@ -68,7 +68,7 @@ cursor-session-sync install
 
 Install copies the program into the utilities folder and registers the command with an OpenShell shim. It does not append an install folder to PATH. The shim dispatcher (`ibex.exe`) needs to already be in `%USERPROFILE%\.local\bin`.
 
-`third_party/prohelp` must be a checkout of [FreeCLI/prohelp](https://github.com/FreeCLI/prohelp) before `dub build`. CI checks that repository out into the same path.
+[prohelp](https://code.dlang.org/packages/prohelp) comes from the DUB registry (`~>0.4.1`). No local checkout is needed.
 
 ## Boundaries
 
