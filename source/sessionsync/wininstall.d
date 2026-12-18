@@ -27,7 +27,7 @@ int installCommand(string policyPath, string embeddedPolicy)
     auto src = thisExePath();
     if (buildNormalizedPath(src) != buildNormalizedPath(destExe))
         copyOver(src, destExe);
-    auto destPolicy = buildPath(destDir, "policy.sdl");
+    auto destPolicy = buildPath(destDir, "policy.kdl");
     if (policyPath.length && exists(policyPath))
         copyOver(policyPath, destPolicy);
     else

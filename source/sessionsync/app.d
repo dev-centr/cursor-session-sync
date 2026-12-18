@@ -5,7 +5,7 @@ import prohelp.config;
 import prohelp.intercept;
 import std.stdio : stderr;
 
-enum helpText = import("help.sdl");
+enum helpText = import("help.kdl");
 
 int main(string[] args)
 {
@@ -13,7 +13,7 @@ int main(string[] args)
         return 0;
     else
     {
-        auto helpResult = interceptHelp(args, InterceptConfig.fromContent(helpText, "help.sdl"));
+        auto helpResult = interceptHelp(args, InterceptConfig.fromContent(helpText, "help.kdl"));
         if (helpResult.consumed)
             return helpResult.exitCode;
         version (Windows)

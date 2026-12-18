@@ -8,8 +8,8 @@
 !README.md
 !CHANGELOG.adoc
 !AGENTS.md
-!help.sdl
-!policy.sdl
+!help.kdl
+!policy.kdl
 !.github/**
 !.devcentr/**
 !source/**

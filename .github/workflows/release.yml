@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item cursor-session-sync.exe, policy.sdl, help.sdl, LICENSE, README.md dist
+          Copy-Item cursor-session-sync.exe, policy.kdl, help.kdl, LICENSE, README.md dist
           Compress-Archive -Path dist\* -DestinationPath cursor-session-sync-windows-x64.zip
 
       - uses: actions/upload-artifact@v7

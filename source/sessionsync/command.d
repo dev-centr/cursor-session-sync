@@ -13,7 +13,7 @@ import std.path : absolutePath, buildNormalizedPath, buildPath, dirName;
 import std.stdio : stderr, writeln;
 import std.string : strip;
 
-enum embeddedPolicy = import("policy.sdl");
+enum embeddedPolicy = import("policy.kdl");
 
 int runCommand(string[] args)
 {
@@ -311,12 +311,12 @@ private string locatePolicy(string override_)
 {
     if (override_.length)
         return buildNormalizedPath(absolutePath(override_));
-    auto beside = buildPath(dirName(thisExePath()), "policy.sdl");
+    auto beside = buildPath(dirName(thisExePath()), "policy.kdl");
     if (exists(beside))
         return beside;
-    if (exists("policy.sdl"))
-        return buildNormalizedPath(absolutePath("policy.sdl"));
-    return buildNormalizedPath(absolutePath("policy.sdl"));
+    if (exists("policy.kdl"))
+        return buildNormalizedPath(absolutePath("policy.kdl"));
+    return buildNormalizedPath(absolutePath("policy.kdl"));
 }
 
 private void savePolicy(string path, Policy policy)
@@ -330,7 +330,7 @@ private void savePolicy(string path, Policy policy)
     auto dir = readText(note).strip;
     if (dir.length == 0)
         return;
-    auto other = buildPath(dir, "policy.sdl");
+    auto other = buildPath(dir, "policy.kdl");
     if (buildNormalizedPath(other) == buildNormalizedPath(path))
         return;
     if (!exists(dir))

@@ -68,15 +68,15 @@ cursor-session-sync install
 
 Install copies the program into the utilities folder and registers the command with an OpenShell shim. It does not append an install folder to PATH. The shim dispatcher (`ibex.exe`) needs to already be in `%USERPROFILE%\.local\bin`.
 
-[prohelp](https://code.dlang.org/packages/prohelp) comes from the DUB registry (`~>0.4.1`). No local checkout is needed.
+[prohelp](https://code.dlang.org/packages/prohelp) comes from the DUB registry (`~>0.7.0`). No local checkout is needed.
 
 ## Boundaries
 
 A boundary is the CLI build where a rule starts. Later builds keep that rule until a build behaves differently. Versions compare by the date in the build name (`YYYY.MM.DD`), not by the commit hash.
 
-[`policy.sdl`](policy.sdl) records those boundaries. The first one starts at `2026.08.11-e8db854`: the desktop worker secret is a personal API key, and `CURSOR_API_KEY` signs the CLI in.
+[`policy.kdl`](policy.kdl) records those boundaries. The first one starts at `2026.08.11-e8db854`: the desktop worker secret is a personal API key, and `CURSOR_API_KEY` signs the CLI in.
 
-When a newer build stores that secret differently, the command closes the old range and adds one suspended boundary. It does not add a row for every build. Exit 10 means stop. Commit `policy.sdl` if the command changed it. Do not invent a new way to recover the key.
+When a newer build stores that secret differently, the command closes the old range and adds one suspended boundary. It does not add a row for every build. Exit 10 means stop. Commit `policy.kdl` if the command changed it. Do not invent a new way to recover the key.
 
 `cursor-session-sync --verify` checks the desktop secret again when the covering boundary is still active and the prefix still matches.
 

@@ -1,8 +1,8 @@
 module sessionsync.policy;
 
+import kdl;
 import sessionsync.versionboundary;
-import std.array : appender;
-import std.string : strip, indexOf, startsWith;
+import std.string : indexOf;
 
 struct Boundary
 {
@@ -77,86 +77,94 @@ struct Plan
 Policy parsePolicy(string text)
 {
     Policy p;
-    Boundary cur;
-    bool inB;
-    foreach (line; linesOf(text))
+    auto doc = parseKdl(text);
+
+    void collect(const KdlNode[] nodes)
     {
-        auto t = line.strip;
-        if (t.length == 0 || t.startsWith("//"))
-            continue;
-        if (t.startsWith("boundary "))
+        foreach (ref node; nodes)
         {
-            inB = true;
-            cur = Boundary.init;
-            cur.name = quoted(t);
-            continue;
-        }
-        if (t == "}")
-        {
-            if (inB)
+            if (node.name == "catalog")
             {
-                p.boundaries ~= cur;
-                inB = false;
+                collect(node.children);
+                continue;
             }
-            continue;
-        }
-        if (!inB)
-            continue;
-        auto sp = t.indexOf(' ');
-        if (sp < 1)
-            continue;
-        auto key = t[0 .. sp];
-        auto val = quoted(t);
-        switch (key)
-        {
-        case "since":
-            cur.since = val;
-            break;
-        case "until":
-            cur.until = val;
-            break;
-        case "os":
-            cur.os = val;
-            break;
-        case "secret-prefix":
-            cur.secretPrefix = val;
-            break;
-        case "status":
-            cur.status = val;
-            break;
-        case "holds":
-            cur.holds = val;
-            break;
-        case "differs":
-            cur.differs = val;
-            break;
-        default:
-            break;
+            if (node.name != "boundary")
+                continue;
+            Boundary cur;
+            if (node.arguments.length > 0 && node.arguments[0].kind == KdlValueKind.string_)
+                cur.name = node.arguments[0].asString;
+            foreach (ref child; node.children)
+            {
+                if (child.arguments.length == 0 || child.arguments[0].kind != KdlValueKind.string_)
+                    continue;
+                auto val = child.arguments[0].asString;
+                switch (child.name)
+                {
+                case "since":
+                    cur.since = val;
+                    break;
+                case "until":
+                    cur.until = val;
+                    break;
+                case "os":
+                    cur.os = val;
+                    break;
+                case "secret-prefix":
+                    cur.secretPrefix = val;
+                    break;
+                case "status":
+                    cur.status = val;
+                    break;
+                case "holds":
+                    cur.holds = val;
+                    break;
+                case "differs":
+                    cur.differs = val;
+                    break;
+                default:
+                    break;
+                }
+            }
+            p.boundaries ~= cur;
         }
     }
+
+    collect(doc.nodes);
     return p;
 }
 
 string serializePolicy(const Policy p)
 {
-    auto app = appender!string();
-    app.put("catalog \"cursor-session-sync-policy\" version \"1\" {\n");
+    KdlDocument doc;
+    KdlNode cat;
+    cat.name = "catalog";
+    cat.arguments = [KdlValue.fromString("cursor-session-sync-policy")];
+    cat.properties = [KdlProperty("version", KdlValue.fromString("1"))];
     foreach (ref b; p.boundaries)
     {
-        app.put("  boundary \"");
-        app.put(b.name);
-        app.put("\" {\n");
-        field(app, "since", b.since);
-        field(app, "until", b.until);
-        field(app, "os", b.os);
-        field(app, "secret-prefix", b.secretPrefix);
-        field(app, "status", b.status);
-        field(app, "holds", b.holds);
-        field(app, "differs", b.differs);
-        app.put("  }\n");
+        KdlNode bn;
+        bn.name = "boundary";
+        bn.arguments = [KdlValue.fromString(b.name)];
+        void addField(string k, string v)
+        {
+            if (v.length == 0)
+                return;
+            KdlNode cn;
+            cn.name = k;
+            cn.arguments = [KdlValue.fromString(v)];
+            bn.children ~= cn;
+        }
+        addField("since", b.since);
+        addField("until", b.until);
+        addField("os", b.os);
+        addField("secret-prefix", b.secretPrefix);
+        addField("status", b.status);
+        addField("holds", b.holds);
+        addField("differs", b.differs);
+        cat.children ~= bn;
     }
-    app.put("}\n");
-    return app.data;
+    doc.nodes = [cat];
+    return writeKdl(doc);
 }
 
 /// Close the covering worker-secret row when the store shape changed.
@@ -200,7 +208,7 @@ Plan decide(ref Policy policy, string version_, string secretPrefix, bool envWor
     if (!versionDate(version_, ymd))
         return Plan("stop", 1, "The CLI version could not be read.", false);
     if (policy.boundaries.length == 0)
-        return Plan("stop", 1, "policy.sdl has no boundaries.", false);
+        return Plan("stop", 1, "policy.kdl has no boundaries.", false);
 
     auto idx = policy.covering("worker-secret", version_);
     if (idx < 0)
@@ -252,38 +260,10 @@ Plan decide(ref Policy policy, string version_, string secretPrefix, bool envWor
     return Plan("stop", 10, msg, changed);
 }
 
-private void field(Appender)(ref Appender app, string key, string value)
-{
-    if (value.length == 0)
-        return;
-    app.put("    ");
-    app.put(key);
-    app.put(" \"");
-    app.put(value);
-    app.put("\"\n");
-}
-
-private auto linesOf(string text)
-{
-    import std.string : splitLines;
-    return splitLines(text);
-}
-
-private string quoted(string s)
-{
-    auto a = s.indexOf('"');
-    if (a < 0)
-        return "";
-    auto b = s.indexOf('"', a + 1);
-    if (b < 0)
-        return "";
-    return s[a + 1 .. b];
-}
-
 unittest
 {
     enum seed = q{
-catalog "cursor-session-sync-policy" version "1" {
+catalog "cursor-session-sync-policy" version="1" {
   boundary "worker-secret" {
     since "2026.08.11-e8db854"
     os "windows"
