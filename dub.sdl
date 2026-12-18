@@ -7,7 +7,7 @@ homepage "https://github.com/dev-centr/cursor-session-sync"
 version "0.1.0"
 
 dependency "tgc" version="~>0.2.0"
-dependency "prohelp" version="~>0.7.0"
+dependency "prohelp" version="~>0.8.0"
 dependency "kdl" version="~>0.2.0"
 
 stringImportPaths "."

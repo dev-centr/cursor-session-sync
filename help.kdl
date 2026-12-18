@@ -1,4 +1,5 @@
 command "cursor-session-sync" {
+    bare "acts"
     title "cursor-session-sync"
     summary "Sign the Cursor CLI in from the desktop login on Windows"
     description "The Cursor desktop app can stay signed in while the CLI's saved session expires. This command copies the desktop sign-in into the user environment variable CURSOR_API_KEY so the CLI can use it. It prints the account email and never prints the key. It does not list, resume, or read chats."
