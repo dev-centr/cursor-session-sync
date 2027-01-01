@@ -11,6 +11,7 @@
 === File-manager launch notice
 
 * Starting the command from a file manager shows a notice window with the command output.
+* The notice stays open after the command exits, with the captured output still readable.
 
 == 2026-12-12
 
