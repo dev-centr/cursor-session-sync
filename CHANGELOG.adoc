@@ -6,6 +6,12 @@
 
 = Changelog
 
+== 2027-01-01
+
+=== File-manager launch notice
+
+* Starting the command from a file manager shows a notice window with the command output.
+
 == 2026-12-12
 
 === prohelp 0.4.1
